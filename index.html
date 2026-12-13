@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -65,10 +65,10 @@
   .fb{border-radius:16px;padding:12px 14px;font-weight:700;margin:12px 0;line-height:1.35}
   .fb.yes{background:rgba(122,231,199,.18);border:2px solid var(--mint)}
   .fb.try{background:rgba(255,209,102,.16);border:2px solid var(--gold)}
-  .lb{margin-top:22px;text-align:left;border-top:2px solid var(--line);padding-top:16px}
+  .lb{margin-top:22px;text-align:right;border-top:2px solid var(--line);padding-top:16px}
   .lb ol{list-style:none;padding:0;margin:0 0 12px}
   .lb li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:2px solid var(--line);font-size:.95rem}
-  .lb .pick-player{flex:1;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:8px 0}
+  .lb .pick-player{flex:1;text-align:right;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:8px 0}
   .lb li>span:not(.rank){color:var(--gold);font-weight:800}
   .lb .rank{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--card2);font-weight:800}
   .lb li small,.lb h3 small{color:var(--dim)}
@@ -272,7 +272,7 @@ function leaderboardHTML(){
   const ranked = rankRuns(state.beat.runs);
   return `<div class="lb"><h3>🏆 טבלת מובילים <small>הזמן הנמוך מנצח · 8 תשובות נכונות</small></h3>
     ${ranked.length
-      ? `<ol>${ranked.map((r,i) => `<li><span class="rank">${i+1}</span><button class="pick-player" data-action="choose-player" data-v="${esc(r.name)}" aria-label="שחקו שוב: ${esc(r.name)}">${esc(r.name)}</button><span>${r.score.toFixed(2)} שנ׳</span><small>${r.level}×${r.level}</small></li>`).join('')}</ol>`
+      ? `<ol>${ranked.map((r,i) => `<li><span class="rank" dir="ltr">${i+1}</span><button class="pick-player" data-action="choose-player" data-v="${esc(r.name)}" aria-label="שחקו שוב: ${esc(r.name)}">${esc(r.name)}</button><span><bdi dir="ltr">${r.score.toFixed(2)} שנ׳</bdi></span><small dir="ltr">${r.level}×${r.level}</small></li>`).join('')}</ol>`
       : '<p>אין תוצאות עדיין</p>'}
     <button class="btn ghost" data-action="beat-clear" ${ranked.length?'':'disabled'}>מחיקת תוצאות</button>
   </div>`;
@@ -284,7 +284,7 @@ function renderBeat(){
     main = `<div class="big-emoji">⏱️</div><h2>מרוץ כפל</h2>
       <p>8 שאלות. ענו נכון כשהשעון כמעט נגמר. פחות זמן = ניקוד טוב!</p>
       <div class="chips">${LEVELS.map(l => `<button class="btn ghost ${state.max===l.max?'selected':''}"
-        data-action="beat-level" data-v="${l.max}" aria-pressed="${state.max===l.max}">${l.label}</button>`).join('')}</div>
+        data-action="beat-level" data-v="${l.max}" aria-pressed="${state.max===l.max}" dir="ltr">${l.label}</button>`).join('')}</div>
       <div class="player-row center"><label for="beat-name">השם שלך</label>
         <input id="beat-name" type="text" maxlength="20" placeholder="שם פרטי" value="${esc(b.player)}"></div>
       ${b.message?`<div class="fb try" role="alert">${esc(b.message)}</div>`:''}
@@ -298,10 +298,10 @@ function renderBeat(){
       <p class="gentle">השעון מתחיל בעוד רגע</p>`;
   } else if(b.phase==='running'){
     main = `<div class="prompt">שאלה ${b.times.length+1} מתוך ${BEAT.rounds}</div>
-      <div class="clock" id="clock" aria-hidden="true">${b.remaining.toFixed(2)}</div>
+      <div class="clock" id="clock" aria-hidden="true" dir="ltr">${b.remaining.toFixed(2)}</div>
       <div class="clock-label">שניות נשארו · פחות זמן = ניקוד טוב</div>
       <div class="clockbar"><i id="clockfill" style="width:${Math.min(100,100*b.remaining/BEAT.seconds)}%"></i></div>
-      <div class="beat-q">${b.q.a} × ${b.q.b} = ?</div>
+      <div class="beat-q" dir="ltr">${b.q.a} × ${b.q.b} = ?</div>
       <div class="beat-options">${b.options.map((n,i) =>
         `<button class="btn" data-action="beat-answer" data-v="${n}" aria-label="תשובה ${i+1}: ${n}">${n}</button>`).join('')}</div>
       <p class="gentle">אפשר גם במקשים 1–4</p>
