@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מרוץ כפל</title>
+<style>
+  :root{
+    --bg:#0b1638; --card:#17265a; --card2:#20347a; --ink:#f7f9ff; --dim:#c6d2ff;
+    --gold:#ffd166; --mint:#7ae7c7; --pink:#ff9ec4; --line:rgba(255,255,255,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%,#31409c 0%,var(--bg) 65%) fixed;
+    color:var(--ink);
+    font-family:"Trebuchet MS","Nunito","Comic Sans MS",system-ui,sans-serif;
+    font-size:18px; -webkit-text-size-adjust:100%;
+  }
+  #app{max-width:1180px;margin:0 auto;padding:14px clamp(12px,3vw,28px) 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{font-weight:800;letter-spacing:.04em;font-size:1.15rem;color:var(--gold)}
+  h2{margin:.3em 0;font-size:1.5rem}
+  h3{margin:0 0 .4em}
+  p{margin:.4em 0 .8em;line-height:1.45}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:clamp(14px,2.5vw,24px);
+        box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .btn{
+    font:inherit;font-weight:700;color:var(--ink);background:var(--card2);
+    border:3px solid var(--line);border-radius:18px;padding:12px 16px;min-height:58px;
+    cursor:pointer;transition:transform .12s ease,background .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px);background:#2c48a0}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+  .btn.primary{background:var(--gold);color:#241a00;border-color:#ffe6a6}
+  .btn.primary:hover{background:#ffdd8c}
+  .btn.ghost{background:transparent;min-height:48px;font-size:.95rem}
+  .btn.big{font-size:1.25rem;min-height:70px}
+  .btn.wide{width:100%;margin-top:12px}
+  .btn.selected{border-color:var(--gold);background:#4a4590}
+  .beat-wrap{max-width:720px;margin:0 auto}
+  .beat-main{text-align:center}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+  .big-emoji{font-size:3.2rem;line-height:1.2}
+  .prompt{color:var(--dim);font-size:1.1rem}
+  .gentle{color:var(--dim);font-size:.9rem;margin-top:14px}
+  .countdown{font-size:clamp(3.4rem,9vw,6rem);font-weight:800;color:var(--gold);line-height:1;margin:.1em 0}
+  .clock{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;font-variant-numeric:tabular-nums;color:var(--mint);line-height:1.1;margin:.1em 0}
+  .clock-label{color:var(--dim);font-size:.95rem}
+  .clockbar{height:12px;background:#0d1a48;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:10px auto 18px;max-width:520px}
+  .clockbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--gold),var(--mint))}
+  .beat-q{font-size:clamp(3.6rem,11vw,7.5rem);font-weight:800;letter-spacing:.02em;margin:.1em 0 .3em;line-height:1.1}
+  .beat-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:14px auto}
+  @media (max-width:560px){.beat-options{grid-template-columns:repeat(2,1fr)}}
+  .times{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .times h4{width:100%;margin:.2em 0;color:var(--dim);font-size:.9rem;font-weight:400}
+  .times span{background:rgba(0,0,0,.2);border-radius:12px;padding:6px 10px;font-size:.9rem;color:var(--dim)}
+  .times b{color:var(--gold)}
+  .player-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .player-row.center{justify-content:center}
+  .player-row label{font-size:.9rem;color:var(--dim)}
+  input{font:inherit;font-size:1rem;padding:10px 12px;border-radius:14px;border:3px solid var(--line);
+        background:#0d1a48;color:var(--ink);min-height:48px;max-width:220px}
+  .fb{border-radius:16px;padding:12px 14px;font-weight:700;margin:12px 0;line-height:1.35}
+  .fb.yes{background:rgba(122,231,199,.18);border:2px solid var(--mint)}
+  .fb.try{background:rgba(255,209,102,.16);border:2px solid var(--gold)}
+  .lb{margin-top:22px;text-align:left;border-top:2px solid var(--line);padding-top:16px}
+  .lb ol{list-style:none;padding:0;margin:0 0 12px}
+  .lb li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:2px solid var(--line);font-size:.95rem}
+  .lb .pick-player{flex:1;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:8px 0}
+  .lb li>span:not(.rank){color:var(--gold);font-weight:800}
+  .lb .rank{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--card2);font-weight:800}
+  .lb li small,.lb h3 small{color:var(--dim)}
+  .lb h3 small{display:block;font-weight:400;font-size:.8rem}
+  .selftest{display:inline-block;padding:8px 16px;border-radius:12px;font-size:.9rem}
+  .selftest.ok{background:rgba(122,231,199,.2)} .selftest.bad{background:rgba(255,158,196,.25)}
+  .feedback-link{display:block;text-align:center;margin:16px auto;color:var(--dim);font-size:.9rem}
+  .feedback-link a{color:var(--gold)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+
+// --- engine (pure, no DOM) ---
+const LEVELS = [
+  {max:10, label:'10 × 10'},
+  {max:15, label:'15 × 15'},
+  {max:20, label:'20 × 20'}
+];
+const BEAT = {seconds:15,rounds:8};
+
+const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+
+function exerciseDeck(max,count){
+  const pool = [];
+  for(let a=1;a<=max;a++) for(let b=1;b<=max;b++) pool.push({a,b,answer:a*b});
+  for(let i=pool.length-1;i>0;i--){const j=randInt(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const deck = [], seen = new Set();
+  for(const q of pool){
+    if(deck.length===count) break;
+    if(!seen.has(q.answer)){seen.add(q.answer); deck.push(q);}
+  }
+  return deck;
+}
+function optionsFor(q,max){
+  const cap = max*max, seen = new Set([q.answer]), out = [q.answer];
+  const near = [q.a*(q.b+1),q.a*(q.b-1),(q.a+1)*q.b,(q.a-1)*q.b,
+                q.answer+q.a,q.answer-q.a,q.answer+q.b,q.answer-q.b,q.answer+1,q.answer-1];
+  for(let i=near.length-1;i>0;i--){const j=randInt(0,i);[near[i],near[j]]=[near[j],near[i]];}
+  for(const n of near){
+    if(out.length===4) break;
+    if(n>0 && n<=cap && !seen.has(n)){seen.add(n);out.push(n);}
+  }
+  while(out.length<4){
+    const n = randInt(Math.max(1,q.answer-8),Math.min(cap,q.answer+8));
+    if(!seen.has(n)){seen.add(n);out.push(n);}
+  }
+  for(let i=out.length-1;i>0;i--){const j=randInt(0,i);[out[i],out[j]]=[out[j],out[i]];}
+  return out;
+}
+function beatScore(times){
+  return Math.round(times.reduce((sum,t) => sum+t,0)*100)/100;
+}
+function rankRuns(runs){
+  return [...runs].sort((a,b) => a.score-b.score);
+}
+function selfCheck(){
+  let checks = 0; const fails = [];
+  const assert = (ok,msg) => {checks++; if(!ok) fails.push(msg);};
+  for(const L of LEVELS){
+    const deck = exerciseDeck(L.max,BEAT.rounds);
+    assert(deck.length===BEAT.rounds,'incomplete deck for '+L.label);
+    assert(new Set(deck.map(q=>q.a+','+q.b)).size===deck.length,'duplicate exercise in deck');
+    assert(new Set(deck.map(q=>q.answer)).size===deck.length,'duplicate answer in deck');
+    for(let i=0;i<300;i++){
+      const q = deck[randInt(0,deck.length-1)];
+      assert(q.a>=1 && q.a<=L.max && q.b>=1 && q.b<=L.max,'factor outside '+L.label);
+      assert(q.answer===q.a*q.b,'wrong product');
+      assert(q.answer<=L.max*L.max,'product above board');
+      const o = optionsFor(q,L.max);
+      assert(o.length===4,'not four options');
+      assert(new Set(o).size===4,'duplicate options');
+      assert(o.includes(q.answer),'answer missing from options');
+      assert(o.every(n=>n>0 && n<=L.max*L.max),'option outside level');
+    }
+  }
+  assert(BEAT.seconds===15 && BEAT.rounds===8,'beat clock config');
+  assert(beatScore([1.25,2.5,0.1])===3.85,'beat score sums time left');
+  assert(beatScore([.01,.02])===.03,'beat score rounds to hundredths');
+  const ranked = rankRuns([{name:'A',score:5},{name:'B',score:1},{name:'C',score:3}]);
+  assert(ranked[0].name==='B' && ranked[2].name==='A','leaderboard ranks lowest score first');
+  return {checks,fails};
+}
+// --- /engine ---
+
+const app = document.getElementById('app');
+const state = {
+  max:10, sound:true, report:selfCheck(),
+  beat:{phase:'lobby', player:'', runs:[], deck:[], q:null, options:[], times:[], deadline:0,
+        count:3, countDeadline:0, remaining:BEAT.seconds, message:''}
+};
+let beatAnim = 0, audio = null;
+
+const esc = s => String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameKey = name => name.trim().toLowerCase();
+
+if(state.report.fails.length) console.error('Beat the Clock self-check:',state.report.fails);
+else console.info('Beat the Clock self-check: '+state.report.checks+' checks passed');
+
+function loadRuns(){
+  try{
+    const saved = JSON.parse(sessionStorage.getItem('mq-beat-runs')||'[]'), profiles = new Map();
+    if(Array.isArray(saved)) for(const r of saved){
+      if(typeof r?.name==='string' && r.name.trim() && typeof r.score==='number')
+        profiles.set(nameKey(r.name),{name:r.name.trim(),score:r.score,level:Number(r.level)||10});
+    }
+    return [...profiles.values()];
+  }catch(e){return [];}
+}
+function saveRuns(){
+  try{sessionStorage.setItem('mq-beat-runs',JSON.stringify(state.beat.runs));}catch(e){/* private mode */}
+}
+state.beat.runs = loadRuns();
+saveRuns();
+
+function beep(ok){
+  if(!state.sound) return;
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = ok ? [523,659,784] : [330];
+    notes.forEach((f,i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001,audio.currentTime+i*.09);
+      g.gain.exponentialRampToValueAtTime(.12,audio.currentTime+i*.09+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+i*.09+.22);
+      o.connect(g); g.connect(audio.destination);
+      o.start(audio.currentTime+i*.09); o.stop(audio.currentTime+i*.09+.24);
+    });
+  }catch(e){/* audio is optional */}
+}
+
+function beatLobby(){
+  const b = state.beat;
+  b.phase='lobby'; b.player=''; b.profile=''; b.deck=[]; b.q=null; b.options=[]; b.times=[];
+  b.count=3; b.countDeadline=0; b.remaining=BEAT.seconds; b.message='';
+  render();
+}
+function beatQuestion(){
+  const b = state.beat;
+  b.q = b.deck[b.times.length];
+  b.options = optionsFor(b.q,state.max);
+}
+function startTimer(){
+  const b = state.beat;
+  b.phase='running'; b.deadline=performance.now()+BEAT.seconds*1000;
+  b.remaining=BEAT.seconds;
+}
+function beginBeatRun(){
+  const b = state.beat;
+  b.player = b.player.trim() || 'שחקן '+(b.runs.length+1);
+  const key = nameKey(b.player);
+  if(b.runs.some(r=>nameKey(r.name)===key) && b.profile!==key){
+    b.message='השם תפוס. בחרו בטבלה.';
+    render(); return;
+  }
+  b.times=[];
+  b.deck = exerciseDeck(state.max,BEAT.rounds);
+  b.message='מוכנים?';
+  beatQuestion();
+  b.phase='countdown'; b.count=3; b.countDeadline=performance.now()+3000;
+  render();
+}
+function answerBeat(value){
+  const b = state.beat;
+  if(b.phase!=='running') return;
+  const left = Number(Math.min(BEAT.seconds,Math.max(0,(b.deadline-performance.now())/1000)).toFixed(2));
+  b.remaining = left;
+  if(Number(value)!==b.q.answer){
+    b.phase='over';
+    b.message=`טעות! ${b.q.a} × ${b.q.b} = ${b.q.answer}`;
+    beep(false); render(); return;
+  }
+  b.times.push(left); beep(true);
+  if(b.times.length===BEAT.rounds){
+    const score = beatScore(b.times);
+    const run = {name:b.player,score,level:state.max};
+    const i = b.runs.findIndex(r=>nameKey(r.name)===nameKey(b.player));
+    if(i<0) b.runs.push(run); else b.runs[i]=run;
+    saveRuns(); b.phase='done';
+    b.message=`כל הכבוד, ${b.player}! ${score.toFixed(2)} שניות`;
+  } else {
+    b.message=`נכון! ${left.toFixed(2)} שניות נשארו`;
+    beatQuestion(); startTimer();
+  }
+  render();
+}
+
+function beatTimes(){
+  const b = state.beat;
+  return `<div class="times"><h4>זמן שנותר בכל תשובה</h4>${b.times.length
+    ? b.times.map((t,i) => `<span>#${i+1} <b>${t.toFixed(2)} שנ׳</b></span>`).join('')
+    : '<span>אין תשובות</span>'}</div>`;
+}
+function leaderboardHTML(){
+  const ranked = rankRuns(state.beat.runs);
+  return `<div class="lb"><h3>🏆 טבלת מובילים <small>הזמן הנמוך מנצח · 8 תשובות נכונות</small></h3>
+    ${ranked.length
+      ? `<ol>${ranked.map((r,i) => `<li><span class="rank">${i+1}</span><button class="pick-player" data-action="choose-player" data-v="${esc(r.name)}" aria-label="שחקו שוב: ${esc(r.name)}">${esc(r.name)}</button><span>${r.score.toFixed(2)} שנ׳</span><small>${r.level}×${r.level}</small></li>`).join('')}</ol>`
+      : '<p>אין תוצאות עדיין</p>'}
+    <button class="btn ghost" data-action="beat-clear" ${ranked.length?'':'disabled'}>מחיקת תוצאות</button>
+  </div>`;
+}
+function renderBeat(){
+  const b = state.beat;
+  let main = '';
+  if(b.phase==='lobby'){
+    main = `<div class="big-emoji">⏱️</div><h2>מרוץ כפל</h2>
+      <p>8 שאלות. ענו נכון כשהשעון כמעט נגמר. פחות זמן = ניקוד טוב!</p>
+      <div class="chips">${LEVELS.map(l => `<button class="btn ghost ${state.max===l.max?'selected':''}"
+        data-action="beat-level" data-v="${l.max}" aria-pressed="${state.max===l.max}">${l.label}</button>`).join('')}</div>
+      <div class="player-row center"><label for="beat-name">השם שלך</label>
+        <input id="beat-name" type="text" maxlength="20" placeholder="שם פרטי" value="${esc(b.player)}"></div>
+      ${b.message?`<div class="fb try" role="alert">${esc(b.message)}</div>`:''}
+      <button class="btn primary big wide" data-action="beat-start">מתחילים!</button>
+      ${leaderboardHTML()}
+      ${location.search.indexOf('selftest')>=0
+        ? `<div class="selftest ${state.report.fails.length?'bad':'ok'}">בדיקה: ${state.report.checks} · ${state.report.fails.length} שגיאות</div>` : ''}`;
+  } else if(b.phase==='countdown'){
+    main = `<div class="prompt">מוכנים, ${esc(b.player)}?</div>
+      <div class="countdown" id="countdown" aria-hidden="true">${b.count}</div>
+      <p class="gentle">השעון מתחיל בעוד רגע</p>`;
+  } else if(b.phase==='running'){
+    main = `<div class="prompt">שאלה ${b.times.length+1} מתוך ${BEAT.rounds}</div>
+      <div class="clock" id="clock" aria-hidden="true">${b.remaining.toFixed(2)}</div>
+      <div class="clock-label">שניות נשארו · פחות זמן = ניקוד טוב</div>
+      <div class="clockbar"><i id="clockfill" style="width:${Math.min(100,100*b.remaining/BEAT.seconds)}%"></i></div>
+      <div class="beat-q">${b.q.a} × ${b.q.b} = ?</div>
+      <div class="beat-options">${b.options.map((n,i) =>
+        `<button class="btn" data-action="beat-answer" data-v="${n}" aria-label="תשובה ${i+1}: ${n}">${n}</button>`).join('')}</div>
+      <p class="gentle">אפשר גם במקשים 1–4</p>
+      ${beatTimes()}`;
+  } else if(b.phase==='over'){
+    main = `<div class="big-emoji">🛑</div><h2>המשחק נגמר</h2>
+      <div class="fb try">${esc(b.message)}</div>
+      <p>${b.times.length} מתוך ${BEAT.rounds} נכון</p>
+      <button class="btn primary" data-action="beat-retry">לנסות שוב</button>
+      <button class="btn" data-action="beat-lobby">שחקן הבא</button>
+      ${beatTimes()}
+      ${leaderboardHTML()}`;
+  } else {
+    main = `<div class="big-emoji">🏁</div><h2>כל הכבוד! 8 תשובות נכונות!</h2>
+      <div class="fb yes">${esc(b.message)}</div>
+      ${beatTimes()}
+      <button class="btn primary big wide" data-action="beat-lobby">שחקן הבא</button>
+      ${leaderboardHTML()}`;
+  }
+  return `<header class="top">
+    <div class="brand">✦ מרוץ כפל</div>
+    <button class="btn ghost" data-action="sound" aria-pressed="${state.sound}">${state.sound?'🔊 צלילים':'🔇 שקט'}</button>
+  </header><section class="card beat-wrap beat-main">${main}</section>
+  <footer class="feedback-link"><a href="https://github.com/avieshel/class-games/issues/new" target="_blank" rel="noopener">הצעה או בעיה? כתבו כאן</a></footer>`;
+}
+function render(){
+  const active = document.activeElement;
+  const focusKey = active?.dataset?.action ? active.dataset.action+'|'+(active.dataset.v||'') : '';
+  cancelAnimationFrame(beatAnim);
+  app.innerHTML = renderBeat();
+  document.getElementById('live').textContent = state.beat.message || '';
+  if(focusKey){
+    const [action,v] = focusKey.split('|');
+    const el = [...app.querySelectorAll('[data-action]')]
+      .find(x => x.dataset.action===action && (x.dataset.v||'')===v);
+    if(el) el.focus({preventScroll:true});
+  }
+  startTicker();
+}
+function startTicker(){
+  const b = state.beat;
+  if(b.phase!=='countdown' && b.phase!=='running') return;
+  function tick(){
+    const countdown = b.phase==='countdown';
+    if(!countdown && b.phase!=='running') return;
+    const left = Math.max(0,((countdown?b.countDeadline:b.deadline)-performance.now())/1000);
+    if(countdown){
+      const n = Math.max(1,Math.ceil(left)), el = document.getElementById('countdown');
+      if(!el) return;
+      if(n!==b.count){b.count=n; el.textContent=n;}
+      if(left<=0){b.message=''; startTimer(); render(); return;}
+    } else {
+      b.remaining = left;
+      const clock = document.getElementById('clock');
+      if(!clock) return;
+      clock.textContent = left.toFixed(2);
+      clock.style.color = left<3 ? '#ff9ec4' : left<7 ? '#ffd166' : '#7ae7c7';
+      const fill = document.getElementById('clockfill');
+      if(fill) fill.style.width = (100*left/BEAT.seconds)+'%';
+      if(left<=0){
+        b.phase='over'; b.remaining=0;
+        b.message='נגמר הזמן! המשחק נגמר.';
+        beep(false); render(); return;
+      }
+    }
+    beatAnim = requestAnimationFrame(tick);
+  }
+  beatAnim = requestAnimationFrame(tick);
+}
+
+app.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  const a = btn.dataset.action, v = btn.dataset.v;
+  switch(a){
+    case 'sound': state.sound=!state.sound; render(); break;
+    case 'beat-level': state.max=Number(v); render(); break;
+    case 'beat-start': case 'beat-retry': beginBeatRun(); break;
+    case 'choose-player':
+      state.beat.player=v; state.beat.profile=nameKey(v); state.beat.phase='lobby'; state.beat.message=''; render(); break;
+    case 'beat-answer': answerBeat(v); break;
+    case 'beat-lobby': beatLobby(); break;
+    case 'beat-clear':
+      if(confirm('למחוק את כל התוצאות?')){
+        state.beat.runs = []; saveRuns(); render();
+      }
+      break;
+  }
+});
+app.addEventListener('input', e => {
+  if(e.target.id==='beat-name'){
+    state.beat.player=e.target.value;
+    if(nameKey(e.target.value)!==state.beat.profile) state.beat.profile='';
+  }
+});
+document.addEventListener('keydown', e => {
+  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(state.beat.phase==='running' && /^[1-4]$/.test(e.key)){
+    e.preventDefault(); answerBeat(state.beat.options[Number(e.key)-1]);
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
